@@ -9,7 +9,7 @@ SetDiff compares Strong and Hevy CSV exports on your own device. It works with t
 ## Install from GitHub
 
 ```sh
-npm install github:zorroson2110/setdiff-workouts
+npm install https://github.com/zorroson2110/setdiff-workouts/releases/download/v0.1.1/setdiff-workouts-0.1.1.tgz
 ```
 
 After installing, run `npx setdiff-workouts original.csv imported.csv` to compare two exports.
@@ -49,7 +49,7 @@ Explicit header units take precedence. An alias maps an original name to its imp
 
 ## How to read the results
 
-- Sets are grouped by the calendar day in the export and exercise name. A matching set is used once. The tool pairs leftover sets in file order, so check the suggested pairs if several sets changed.
+- Sets are grouped by the calendar day in the export and exercise name. Each set is used once. If several sets fall within the rounding allowance, SetDiff looks for the largest number of matches. The tool pairs leftover sets in file order, so check the suggested pairs if several sets changed.
 - Reps and seconds are exact. Rounding allowances are 0.05 kg and 0.5 m. A blank measurement can differ from zero.
 - Workout durations are compared per day in seconds. Missing durations count toward `uncheckedDays`. Multiple sessions of the same exercise on one day can hide a set moved between sessions.
 - Exercise renames and timezone shifts can look like missing data. Check both files before changing your history. The tool never modifies an export.

@@ -36,7 +36,7 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'zorroson2110/setdiff-workouts' && startsWith(github.event.head_commit.message, 'Release v0.1.0 ')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'zorroson2110/setdiff-workouts' && startsWith(github.event.head_commit.message, 'Release v0.1.1 ')
     needs: [verify, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -51,27 +51,27 @@ jobs:
           node-version: 24
       - name: Package the tested source
         run: |
-          test "$(node -p 'require("./package.json").version')" = 0.1.0
+          test "$(node -p 'require("./package.json").version')" = 0.1.1
           npm pack --ignore-scripts
           cp docs/index.html setdiff-workouts.html
-          sha256sum setdiff-workouts-0.1.0.tgz setdiff-workouts.html > SHA256SUMS
+          sha256sum setdiff-workouts-0.1.1.tgz setdiff-workouts.html > SHA256SUMS
       - name: Publish and verify downloads
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          Compare your original workout log with the one you imported. Try the sample to see how a missing set, a doubled weight and a lost workout duration appear in the report.
+          SetDiff could report a change when two rounded weights or distances matched the same set. It now checks whether rearranging earlier matches can pair every set. Each imported row still counts only once.
 
           [Open the demo](https://zorroson2110.github.io/setdiff-workouts/) or download the HTML file below to run it offline.
 
           ```sh
-          npm install https://github.com/zorroson2110/setdiff-workouts/releases/download/v0.1.0/setdiff-workouts-0.1.0.tgz
+          npm install https://github.com/zorroson2110/setdiff-workouts/releases/download/v0.1.1/setdiff-workouts-0.1.1.tgz
           ```
 
           [Contribute a test case](https://github.com/zorroson2110/setdiff-workouts/blob/main/CONTRIBUTING.md) using invented examples.
           NOTES
-          gh release create v0.1.0 --target "$GITHUB_SHA" --title 'SetDiff v0.1.0' --notes-file "$RUNNER_TEMP/notes.md" setdiff-workouts-0.1.0.tgz setdiff-workouts.html SHA256SUMS
-          gh release view v0.1.0 --json url,isDraft,assets --jq '{url,isDraft,assets:[.assets[].name]}'
-          gh release download v0.1.0 --dir "$RUNNER_TEMP/check"
+          gh release create v0.1.1 --target "$GITHUB_SHA" --title 'SetDiff v0.1.1' --notes-file "$RUNNER_TEMP/notes.md" setdiff-workouts-0.1.1.tgz setdiff-workouts.html SHA256SUMS
+          gh release view v0.1.1 --json url,isDraft,assets --jq '{url,isDraft,assets:[.assets[].name]}'
+          gh release download v0.1.1 --dir "$RUNNER_TEMP/check"
           cd "$RUNNER_TEMP/check"
           sha256sum -c "$GITHUB_WORKSPACE/SHA256SUMS"

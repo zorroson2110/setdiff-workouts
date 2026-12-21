@@ -129,6 +129,52 @@ const metrics = ['kg','reps','meters','seconds']
 const equal = (a,b) => metrics.every(k => a[k] === b[k] ||
   (a[k] != null && b[k] != null && Math.abs(a[k]-b[k]) <= (k==='kg' ? .050001 : k==='meters' ? .500001 : 0)))
 
+// Two sets can both be close enough to the same rounded measurement.
+// Find a free partner, moving earlier pairs along an augmenting path if needed.
+function pairSets(original, imported) {
+  const remaining = new Set(imported)
+  const owner = new Map()
+  const partner = new Map()
+  const lost = []
+  function pair(left, right) {
+    owner.set(right, left)
+    partner.set(left, right)
+    remaining.delete(right)
+  }
+  function match(start) {
+    for (const right of remaining) {
+      if (equal(start, right)) {
+        pair(start, right)
+        return true
+      }
+    }
+    if (!remaining.size) return false
+    const queue = [start]
+    const via = new Map()
+    for (const left of queue) {
+      for (const right of imported) {
+        if (via.has(right) || !equal(left, right)) continue
+        via.set(right, left)
+        if (owner.has(right)) {
+          queue.push(owner.get(right))
+          continue
+        }
+        let target = right
+        while (target) {
+          const source = via.get(target)
+          const previous = partner.get(source)
+          pair(source, target)
+          target = previous
+        }
+        return true
+      }
+    }
+    return false
+  }
+  for (const set of original) if (!match(set)) lost.push(set)
+  return {lost, remaining: [...remaining]}
+}
+
 export function compareWorkouts(before, after, options = {}) {
   const left = parseWorkout(before, options.before)
   const right = parseWorkout(after, options.after)
@@ -140,12 +186,8 @@ export function compareWorkouts(before, after, options = {}) {
   let matched = 0
   for (const k of new Set([...original.keys(),...imported.keys()])) {
     const a = original.get(k) || [], b = imported.get(k) || []
-    const lost = [], remaining = [...b]
-    for (const set of a) {
-      const i = remaining.findIndex(other=>equal(set,other))
-      if (i < 0) lost.push(set)
-      else { remaining.splice(i,1); matched++ }
-    }
+    const {lost, remaining} = pairSets(a,b)
+    matched += a.length - lost.length
     for (let i=0;i<Math.max(lost.length,remaining.length);i++) {
       const prev = lost[i] ?? null, next = remaining[i] ?? null
       const kind = !next ? 'missing' : !prev ? 'extra' : 'changed'

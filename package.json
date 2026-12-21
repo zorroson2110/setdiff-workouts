@@ -1,6 +1,6 @@
 {
   "name": "setdiff-workouts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Compare Strong and Hevy CSV exports and find missing sets, wrong weights and lost workout time.",
   "keywords": [
     "hevy",

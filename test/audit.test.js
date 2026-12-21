@@ -55,3 +55,26 @@ test('unexpected unit labels and invalid month names fail loudly',()=>{
   assert.throws(()=>parseWorkout(hevy.replace('weight_kg','weight_oz')),/Unsupported/)
   assert.throws(()=>parseWorkout(hevy.replace('Nov','Novxyz')),/dates/)
 })
+
+test('overlapping rounding ranges match each set once in either order', () => {
+  const csv = weights => ['Date,Exercise Name,Weight (kg),Reps',
+    ...weights.map(w => '2026-11-12,Row,' + w + ',8')].join('\n')
+  for (const original of [[40,40.08],[40.08,40]]) {
+    for (const imported of [[40.04,40],[40,40.04]]) {
+      const report = diff(csv(original),csv(imported))
+      assert.equal(report.matched,2)
+      assert.deepEqual(report.issues,[])
+    }
+  }
+  const short = diff(csv([40,40.08]),csv([40.04]))
+  assert.equal(short.matched,1)
+  assert.deepEqual(short.issues.map(i=>i.kind),['missing'])
+})
+
+test('a match can require moving several previous pairs', () => {
+  const csv = meters => ['Date,Exercise Name,Distance (m)',
+    ...meters.map(m => '2026-11-12,Run,' + m)].join('\n')
+  const report = diff(csv([100,101,102]), csv([100.5,101.5,99.5]))
+  assert.equal(report.matched,3)
+  assert.deepEqual(report.issues,[])
+})
