@@ -1,0 +1,36 @@
+{
+  "name": "setdiff-workouts",
+  "version": "0.1.0",
+  "description": "Compare Strong and Hevy CSV exports and find missing sets, wrong weights and lost workout time.",
+  "keywords": [
+    "hevy",
+    "strong",
+    "csv",
+    "fitness",
+    "workouts",
+    "migration",
+    "data-quality"
+  ],
+  "license": "MIT",
+  "repository": "github:zorroson2110/setdiff-workouts",
+  "type": "module",
+  "exports": "./index.js",
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "cli.js"
+  ],
+  "bin": {
+    "setdiff-workouts": "./cli.js"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test/*.test.js",
+    "test:browser": "node test/browser.js"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  },
+  "homepage": "https://zorroson2110.github.io/setdiff-workouts/"
+}
