@@ -18,10 +18,16 @@ function show(tag,text,parent=report){
   parent.append(el)
   return el
 }
-function describe(set){
-  if (!set) return '—'
-  if (Array.isArray(set)) return set.map(x=>x==null?'unknown':x+' s').join(', ') || 'none'
-  return 'Row '+set.record+' · '+['kg','reps','meters','seconds'].filter(k=>set[k]!=null).map(k=>set[k]+' '+k).join(' / ')
+function describe(parent,set,changed){
+  if (!set) return parent.append('—')
+  if (Array.isArray(set)) return parent.append(set.map(x=>x==null?'unknown':x+' s').join(', ') || 'none')
+  parent.append('Row '+set.record+' · ')
+  metrics.filter(k=>set[k]!=null || changed.includes(k)).forEach((k,i)=>{
+    if (i) parent.append(' / ')
+    const text=(set[k] ?? '—')+' '+k
+    if (changed.includes(k)) show('mark',text,parent)
+    else parent.append(text)
+  })
 }
 function render(result,sample){
   report.hidden = false
@@ -34,9 +40,14 @@ function render(result,sample){
   for(const issue of issues.slice(0,100)){
     const row=show('div','')
     row.className='item'
-    show('b',issue.kind==='sessions'?'Workout times':issue.kind[0].toUpperCase()+issue.kind.slice(1),row)
+    const changed=issue.kind==='changed'?metrics.filter(k=>!sameMetric(issue.before,issue.after,k)):[]
+    const label=issue.kind==='sessions'?'Workout times':issue.kind[0].toUpperCase()+issue.kind.slice(1)
+    show('b',changed.length?label+': '+changed.join(', '):label,row)
     show('strong',issue.day+' '+(issue.exercise||''),row)
-    show('span',describe(issue.before)+' → '+describe(issue.after),row)
+    const detail=show('span','',row)
+    describe(detail,issue.before,changed)
+    detail.append(' → ')
+    describe(detail,issue.after,changed)
   }
   if(issues.length>100) show('p','Showing the first 100 differences. Save the report for the full list.')
   const download=show('button','Save report as JSON')

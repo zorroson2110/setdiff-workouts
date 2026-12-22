@@ -126,8 +126,9 @@ function group(rows, key) {
   return map
 }
 const metrics = ['kg','reps','meters','seconds']
-const equal = (a,b) => metrics.every(k => a[k] === b[k] ||
-  (a[k] != null && b[k] != null && Math.abs(a[k]-b[k]) <= (k==='kg' ? .050001 : k==='meters' ? .500001 : 0)))
+const sameMetric = (a,b,k) => a[k] === b[k] ||
+  (a[k] != null && b[k] != null && Math.abs(a[k]-b[k]) <= (k==='kg' ? .050001 : k==='meters' ? .500001 : 0))
+const equal = (a,b) => metrics.every(k => sameMetric(a,b,k))
 
 // Two sets can both be close enough to the same rounded measurement.
 // Find a free partner, moving earlier pairs along an augmenting path if needed.
